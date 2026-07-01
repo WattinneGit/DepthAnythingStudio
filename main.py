@@ -1,5 +1,4 @@
-from gui.app import DepthAnythingStudioApp
+from app.main_window import run_app
 
 if __name__ == "__main__":
-    app = DepthAnythingStudioApp()
-    app.mainloop()
+    run_app()
