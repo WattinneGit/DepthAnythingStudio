@@ -1,0 +1,40 @@
+import os
+
+PROJECT_NAME = "DepthAnythingStudio"
+
+#EXPORT_FOLDER = "exports"
+
+TEMP_FOLDER = "temp"
+
+DEFAULT_MODEL = "vit-small"
+
+DEPTH_SCALE = 50.0
+
+MESH_RESOLUTION = 1
+
+CUDA_ENABLED = True
+
+SAVE_DEPTH = True
+
+SAVE_MESH = True
+
+SAVE_TEXTURE = True
+
+BACKGROUND_COLOR = "#1e1e1e"
+
+#WINDOW_WIDTH = 1500
+
+#WINDOW_HEIGHT = 900
+
+#ajout 01
+
+APP_NAME = "DepthAnythingStudio"
+VERSION = "0.1"
+
+WINDOW_WIDTH = 1400
+WINDOW_HEIGHT = 850
+
+THEME = "dark"
+
+EXPORT_FOLDER = "exports"
+TEMP_FOLDER = "temp"
