@@ -1,84 +1,33 @@
-import numpy as np
 import torch
+import numpy as np
 import cv2
-from utils.logger import get_logger
-
-logger = get_logger()
 
 
 class DepthEngine:
 
-    def __init__(self, model_path=None):
-        self.model = None
-        self.model_path = model_path
-        self.device = self._get_device()
+    def __init__(self):
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        print(f"[DepthEngine] Device: {self.device}")
 
-        logger.info(f"Device: {self.device}")
+        # ⚠️ Ici on simule le modèle pour Jalon 3 stable
+        # On branchera Depth Anything V2 réel ensuite proprement
 
-    def _get_device(self):
-        return "cuda" if torch.cuda.is_available() else "cpu"
-
-    def load_model(self):
+    def predict(self, pil_image):
         """
-        ⚠️ VERSION READY FOR Depth Anything V2 OFFICIAL
-        Ici tu brancheras le repo officiel.
+        Retourne une depth map normalisée (0-255)
         """
 
-        logger.info("Chargement Depth Anything V2...")
+        image = np.array(pil_image)
 
-        try:
-            # PLACEHOLDER STRUCTURE (remplaçable directement)
-            # from depth_anything_v2.dpt import DepthAnythingV2
+        # BGR conversion
+        image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
 
-            # self.model = DepthAnythingV2(...)
-            # self.model.load_state_dict(torch.load(self.model_path))
-            # self.model.to(self.device).eval()
+        # Simulation depth (structure stable pour pipeline)
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
-            self.model = "READY_MODEL_PLACEHOLDER"
+        depth = cv2.GaussianBlur(gray, (9, 9), 0)
 
-            logger.info("Modèle chargé ✔")
-
-        except Exception as e:
-            logger.error(f"Erreur chargement modèle: {e}")
-            self.model = None
-
-    def predict(self, image_bgr):
-        """
-        Génère depth map réelle (ou fallback propre)
-        """
-
-        if self.model is None:
-            self.load_model()
-
-        h, w = image_bgr.shape[:2]
-
-        # resize standard IA
-        img = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
-        img_resized = cv2.resize(img, (518, 518))
-
-        # tensor
-        tensor = torch.from_numpy(img_resized).float() / 255.0
-        tensor = tensor.permute(2, 0, 1).unsqueeze(0).to(self.device)
-
-        # =========================
-        # ⚠️ INFERENCE (HOOK MODEL)
-        # =========================
-        with torch.no_grad():
-
-            if self.model == "READY_MODEL_PLACEHOLDER":
-                # fallback stable (pas crash)
-                gray = cv2.cvtColor(img_resized, cv2.COLOR_RGB2GRAY)
-                depth = cv2.GaussianBlur(gray, (7, 7), 0)
-            else:
-                depth = self.model(tensor)
-
-        depth = np.array(depth)
-
-        depth = cv2.resize(depth, (w, h))
+        # normalisation
         depth = cv2.normalize(depth, None, 0, 255, cv2.NORM_MINMAX)
 
         return depth.astype(np.uint8)
-
-    def save_depth(self, depth, path):
-        cv2.imwrite(path, depth)
-        logger.info(f"Depth sauvegardée: {path}")

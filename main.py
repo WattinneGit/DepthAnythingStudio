@@ -1,4 +1,4 @@
-from app.main_window import run_app
+from app.bootstrap import run
 
 if __name__ == "__main__":
-    run_app()
+    run()
