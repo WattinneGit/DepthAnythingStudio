@@ -1,41 +1,65 @@
 import numpy as np
+import logging
 
+import numpy as np
+import logging
+
+
+def smooth_depth(depth, iterations=1):
+
+    depth = depth.copy()
+
+    for _ in range(iterations):
+        depth[1:-1, 1:-1] = (
+            depth[1:-1, 1:-1] +
+            depth[:-2, 1:-1] +
+            depth[2:, 1:-1] +
+            depth[1:-1, :-2] +
+            depth[1:-1, 2:]
+        ) / 5.0
+
+    return depth
 
 class MeshGenerator:
 
-    def __init__(self, scale=1.0, step=2):
-        self.scale = scale
-        self.step = step
+    def generate(self, depth):
+        
+        depth = smooth_depth(depth, iterations=2)
 
-    def generate(self, depth_map: np.ndarray):
-        h, w = depth_map.shape
+        logging.info("Generating mesh from depth")
+
+        h, w = depth.shape
 
         vertices = []
         faces = []
-        uvs = []
 
-        for y in range(0, h - self.step, self.step):
-            for x in range(0, w - self.step, self.step):
+        # création vertices
+        step = 2  # augmente pour plus de perf
 
-                z = float(depth_map[y, x]) * self.scale
-
+        for y in range(0, h, step):
+            for x in range(0, w, step):        
+                z = depth[y, x]
                 vertices.append((x, y, z))
 
-                # UV normalisées
-                uvs.append((x / w, y / h))
+        vertices = np.array(vertices)
 
-        grid_w = w // self.step
+        # création faces (grille)
+        def idx(x, y):
+            return y * w + x
 
-        for y in range((h // self.step) - 1):
-            for x in range((w // self.step) - 1):
+        for y in range(0, h - step, step):
+            for x in range(0, w - step, step):
+                v1 = idx(x, y)
+                v2 = idx(x + 1, y)
+                v3 = idx(x, y + 1)
+                v4 = idx(x + 1, y + 1)
 
-                i = y * grid_w + x
+                faces.append((v1, v2, v3))
+                faces.append((v2, v4, v3))
 
-                faces.append((i, i + 1, i + grid_w))
-                faces.append((i + 1, i + grid_w + 1, i + grid_w))
+        faces = np.array(faces)
 
-        return (
-            np.array(vertices),
-            np.array(faces),
-            np.array(uvs)
-        )
+        logging.info(f"Mesh generated: {len(vertices)} vertices, {len(faces)} faces")
+
+        return vertices, faces
+        
